@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pelajari BFS dan DFS dengan labirin interaktif, kontrol langkah demi langkah, dan inspektor Queue serta Stack.">
+<meta name="theme-color" content="#ff5a36">
+<title>LABIRIN-KAMPUS — BFS vs DFS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#121212;--cream:#fffbf0;--paper:#fffef9;--coral:#ff5a36;--lime:#b8ff01;--cyan:#00e5ff;--visited:#a5f3fc;--lavender:#c8a2ff;--yellow:#ffd600;--line:#d8d1c4;--mono:"JetBrains Mono",Consolas,monospace;--shadow:5px 5px 0 var(--ink)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background-color:var(--cream);background-image:linear-gradient(#e6ddcd66 1px,transparent 1px),linear-gradient(90deg,#e6ddcd66 1px,transparent 1px);background-size:24px 24px;font-family:"Space Grotesk",Arial,sans-serif;font-size:16px}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #5130b6;outline-offset:4px}button:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}a{color:inherit}h1,h2,h3,p,figure{margin:0}h2{font-size:1.4rem;letter-spacing:-.045em}h3{font-size:1.05rem}.wrap{width:min(1312px,calc(100% - 80px));margin-inline:auto}.bar{background:var(--cream);border-bottom:3px solid var(--ink)}.bar-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.035em}.brand-icon{width:35px;height:35px;background:var(--lime);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center}.brand-icon i{display:block;width:17px;height:17px;border:2px solid var(--ink);border-right-color:transparent;position:relative}.brand-icon i:after{content:"";position:absolute;inset:3px -2px 3px 3px;border:2px solid var(--ink);border-left:0}.nav{display:flex;gap:7px}.nav a{padding:8px 13px;font-weight:700;font-size:.88rem;text-decoration:none;border:2px solid transparent}.nav a:hover{border-color:var(--ink)}.nav a[aria-current="page"]{background:var(--lime);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.hero{background:var(--coral);border-bottom:3px solid var(--ink);overflow:hidden}.hero-inner{position:relative;padding-block:31px 35px;display:flex;justify-content:space-between;align-items:center;gap:20px}.kicker,.eyebrow{font:700 .78rem var(--mono);letter-spacing:.065em;text-transform:uppercase}.kicker{display:inline-block;background:var(--ink);color:var(--cream);padding:6px 10px;margin-bottom:11px}.hero h1{font-size:clamp(2.3rem,5.3vw,5.2rem);letter-spacing:-.085em;line-height:.93;font-weight:700}.hero h1 span{font-size:.62em;letter-spacing:-.065em}.hero p{margin-top:14px;font-weight:600;max-width:600px}.hero-art{flex:0 0 auto;display:grid;grid-template-columns:repeat(7,21px);grid-auto-rows:21px;transform:rotate(-7deg);margin-right:24px;border:3px solid var(--ink);background:var(--cream);box-shadow:7px 7px var(--ink);pointer-events:none}.hero-art span{border-right:1px solid #12121238;border-bottom:1px solid #12121238;display:grid;place-items:center;font:700 .8rem var(--mono)}.hero-art .wall{background:var(--ink)}.hero-art .route,.hero-art .start{background:var(--lime)}.hero-art .goal{background:var(--lavender)}
+main{padding-block:26px 42px}.box{background:var(--paper);border:3px solid var(--ink);box-shadow:var(--shadow);min-width:0}.controls{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 17px 16px;margin-bottom:23px;flex-wrap:wrap}.group{min-width:0}.group .eyebrow{display:block;margin-bottom:7px}.buttons{display:flex;gap:7px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:5px 10px;background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px var(--ink);font-size:.88rem;font-weight:700;white-space:nowrap}.btn:hover:not(:disabled){filter:brightness(.96)}.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}.btn.bfs[aria-pressed="true"]{background:var(--cyan);color:var(--ink)}.btn.dfs[aria-pressed="true"]{background:var(--lavender);color:var(--ink)}.btn.compare[aria-pressed="true"],.btn.step{background:var(--lime);color:var(--ink)}.btn.reset{background:var(--coral);color:var(--ink)}.btn .symbol{font-family:var(--mono);line-height:1;font-size:1rem}.keys{font:600 .7rem var(--mono);border:1px solid #12121255;padding:2px 4px}
+.workbench{display:grid;grid-template-columns:minmax(0, 2.12fr) minmax(290px,1fr);gap:22px;align-items:start}.box-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding:12px 15px;background:var(--cream)}.chip{border:2px solid var(--ink);background:var(--paper);padding:4px 7px;font:700 .72rem var(--mono);white-space:nowrap}.board-body{padding:13px 14px 14px}.tools{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.brushes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.brushes .eyebrow{margin-right:3px}.swatch{width:13px;height:13px;border:1.5px solid var(--ink);display:inline-block;flex:none}.wall,.wall-swatch{background:repeating-linear-gradient(135deg,#1e1e24 0 5px,#303039 5px 7px)}.start,.start-swatch,.path-swatch{background:var(--lime)}.goal,.goal-swatch{background:var(--coral)}.active-swatch{background:var(--yellow)}.frontier-swatch{background:var(--lavender)}.visited-swatch{background:var(--visited)}.map-region{display:grid;gap:13px}.map-region.compare-view{grid-template-columns:repeat(2,minmax(0,1fr))}.map-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.88rem;margin-bottom:5px}.map-title[hidden]{display:none}.grid{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));border:2px solid var(--ink);background:var(--ink);column-gap:1px;row-gap:1px;touch-action:none;user-select:none}.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border:0;padding:0;min-width:0;background:#fffdf5;font:700 clamp(.55rem,1.1vw,.95rem) var(--mono);outline-offset:-3px}.cell:active:not(:disabled){transform:none}.cell:focus-visible{z-index:3;outline-offset:-2px}.cell:hover:not(.current){box-shadow:inset 0 0 0 2px #8a5cc8}.cell.wall{background:repeating-linear-gradient(135deg,#1e1e24 0 5px,#31313b 5px 7px)}.cell.start,.cell.path{background:var(--lime)}.cell.goal{background:var(--coral)}.cell.frontier{background:var(--lavender);animation:popFrontier .22s cubic-bezier(.2,.85,.4,1.3) both}.cell.visited{background:var(--visited);animation:popVisited .25s ease-out both}.cell.current{background:var(--yellow);z-index:2;transform:scale(1.08);box-shadow:inset 0 0 0 2px var(--ink)}.cell.path{animation:popPath .33s var(--delay,0ms) both}.cell.start.path,.cell.goal.path{animation:none}.cell.goal.path{background:var(--coral)}@keyframes popFrontier{from{transform:scale(.6)}to{transform:scale(1)}}@keyframes popVisited{from{background:var(--cyan);transform:scale(.82)}to{background:var(--visited);transform:scale(1)}}@keyframes popPath{0%{background:var(--coral);transform:scale(.55)}65%{background:var(--lime);transform:scale(1.12)}100%{background:var(--lime);transform:scale(1)}}.legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;font-weight:600}.legend span{display:inline-flex;align-items:center;gap:5px}.legend .swatch{width:12px;height:12px}
+.side{display:grid;gap:17px}.inspector .box-header{background:var(--cyan)}.inspector[data-mode="dfs"] .box-header{background:var(--lavender)}.inspector[data-mode="compare"] .box-header{background:var(--lime)}.inspect-body{padding:12px 14px}.inspect-body section+section{margin-top:12px;padding-top:12px;border-top:2px solid var(--ink)}.structure-meta{display:flex;justify-content:space-between;gap:9px;align-items:center}.structure-meta span{font:600 .75rem var(--mono)}.rail-edge{display:flex;justify-content:space-between;font:700 .7rem var(--mono);margin:10px 0 5px}.rail{display:flex;gap:5px;overflow:auto;align-items:center;min-height:48px;padding:7px;background:#f3eee4;border:1px solid var(--ink);scrollbar-width:thin}.rail:focus-visible{outline:2px solid var(--ink)}.node{flex:none;background:var(--lavender);border:2px solid var(--ink);padding:4px 5px;font:700 .72rem var(--mono)}.node.next{background:var(--coral)}.rail-empty{color:#4d443b;font-size:.8rem}.narration .box-header{background:var(--yellow)}.narration-body{display:grid;gap:10px;padding:13px 14px}.narration-body p{font-size:.91rem;line-height:1.44}.narration-body p+p{padding-top:8px;border-top:1px solid var(--line)}.metrics .box-header{background:var(--cream)}.metrics-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.metric{border:2px solid var(--ink)}.metric h3{padding:6px 8px;background:var(--cyan);border-bottom:2px solid var(--ink);font-size:.9rem}.metric.dfs h3{background:var(--lavender)}.metric dl{margin:0;padding:7px 8px;display:grid;gap:5px}.metric dl div{display:flex;gap:4px;justify-content:space-between;align-items:baseline}.metric dt{font-size:.75rem;font-weight:600}.metric dd{margin:0;font:700 .83rem var(--mono)}.metric-summary{grid-column:1/-1;font-size:.85rem;font-weight:600}.metric-summary:empty{display:none}footer{border-top:2px solid var(--ink);background:var(--cream);padding:18px 0}.footer-inner{display:flex;justify-content:space-between;gap:10px;font-size:.85rem}.footer-inner strong{font-weight:700}
+.blueprint{max-width:1050px;margin:auto}.blueprint .box-header{background:var(--yellow)}.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}.lesson{border:2px solid var(--ink);background:var(--cream)}.lesson h3{background:var(--cyan);padding:10px 12px;border-bottom:2px solid var(--ink)}.lesson:nth-child(2) h3{background:var(--lavender)}.lesson p{padding:12px;line-height:1.55}.lesson-flow{border-top:2px solid var(--ink);padding:15px 16px 18px}.lesson-flow ol{padding-left:22px;line-height:1.6}.lesson-flow .btn{text-decoration:none;background:var(--lime)}[hidden]{display:none!important}
+@media(max-width:1160px){.wrap{width:calc(100% - 48px)}.keys{display:none}.workbench{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}.controls{gap:12px}.map-region.compare-view{grid-template-columns:1fr}}
+@media(max-width:820px){.workbench{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-column:1/-1}.map-region.compare-view{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{grid-template-columns:repeat(7,15px);grid-auto-rows:15px;margin-right:10px}.cell{font-size:clamp(.62rem,2vw,1rem)}.compare-view .cell{font-size:clamp(.48rem,1.45vw,.8rem)}}
+@media(max-width:560px){.wrap{width:calc(100% - 26px)}.bar-inner{min-height:58px;gap:6px}.brand{font-size:.81rem;gap:6px}.brand-icon{width:27px;height:27px}.nav{gap:2px}.nav a{font-size:.7rem;padding:6px}.hero-inner{padding:22px 0 24px}.hero h1{font-size:clamp(2rem,9.5vw,3.25rem)}.hero h1 span{display:block;margin-top:5px}.hero p{font-size:.9rem}.hero-art{display:none}.controls{padding:11px;margin-bottom:17px}.btn{min-height:33px;padding:4px 7px;font-size:.77rem}.box-header{padding:9px 10px}h2{font-size:1.17rem}.board-body{padding:9px}.tools{gap:8px}.side,.lesson-grid,.map-region.compare-view{grid-template-columns:1fr}.workbench{gap:16px}.footer-inner{flex-wrap:wrap}.map-region.compare-view .cell{font-size:clamp(.55rem,2vw,.8rem)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#demo"><span class="brand-icon" aria-hidden="true"><i></i></span>LABIRIN-KAMPUS</a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#demo" data-view="demo" aria-current="page">Demo interaktif</a>
+      <a href="#blueprint" data-view="blueprint">Blueprint materi</a>
+    </nav>
+  </div>
+</header>
+<section class="hero" aria-labelledby="title">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="kicker">Visualisasi algoritma pencarian</span>
+      <h1 id="title">LABIRIN-KAMPUS <span>BFS vs DFS</span></h1>
+      <p>Jelajahi labirin selangkah demi selangkah dan lihat bagaimana antrean serta tumpukan menentukan jalurnya.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true" id="hero-art"></div>
+  </div>
+</section>
+<main class="wrap">
+  <div id="demo">
+    <section class="box controls" aria-label="Kontrol demo">
+      <div class="group">
+        <span class="eyebrow" id="mode-label">Algoritma</span>
+        <div class="buttons" role="group" aria-labelledby="mode-label">
+          <button class="btn bfs" type="button" data-mode="bfs" aria-pressed="true">BFS (Queue)</button>
+          <button class="btn dfs" type="button" data-mode="dfs" aria-pressed="false">DFS (Stack)</button>
+          <button class="btn compare" type="button" data-mode="compare" aria-pressed="false">Bandingkan keduanya</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="eyebrow" id="speed-label">Kecepatan</span>
+        <div class="buttons" role="group" aria-labelledby="speed-label">
+          <button class="btn" type="button" data-speed="850" aria-pressed="false">Lambat</button>
+          <button class="btn" type="button" data-speed="360" aria-pressed="true">Normal</button>
+          <button class="btn" type="button" data-speed="100" aria-pressed="false">Cepat</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="eyebrow" id="action-label">Aksi demo</span>
+        <div class="buttons" role="group" aria-labelledby="action-label">
+          <button class="btn step" id="step" type="button" aria-keyshortcuts="Space ArrowRight" title="Spasi atau tombol panah kanan"><span class="symbol" aria-hidden="true">▸|</span> Maju satu langkah <kbd class="keys" aria-hidden="true">SPASI</kbd></button>
+          <button class="btn" id="play" type="button">▶ Putar otomatis</button>
+          <button class="btn" id="finish" type="button">Langsung selesai</button>
+          <button class="btn reset" id="reset" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+    <div class="workbench">
+      <section class="box" aria-labelledby="board-title">
+        <header class="box-header">
+          <h2 id="board-title">Kanvas labirin kampus</h2>
+          <span class="chip">13 × 19 PETAK</span>
+        </header>
+        <div class="board-body">
+          <div class="tools">
+            <div class="brushes" role="group" aria-labelledby="brush-label">
+              <span class="eyebrow" id="brush-label">Kuas</span>
+              <button class="btn" data-brush="wall" type="button" aria-pressed="true"><i class="swatch wall-swatch" aria-hidden="true"></i>Dinding</button>
+              <button class="btn" data-brush="erase" type="button" aria-pressed="false"><i class="swatch" aria-hidden="true"></i>Hapus</button>
+              <button class="btn" data-brush="start" type="button" aria-pressed="false"><i class="swatch start-swatch" aria-hidden="true"></i>Start</button>
+              <button class="btn" data-brush="goal" type="button" aria-pressed="false"><i class="swatch goal-swatch" aria-hidden="true"></i>Tujuan</button>
+            </div>
+            <button class="btn" id="preset" type="button">Labirin contoh</button>
+          </div>
+          <div class="map-region" id="maps"></div>
+          <div class="legend" aria-label="Legenda petak">
+            <span><i class="swatch start-swatch" aria-hidden="true"></i>Start (S)</span><span><i class="swatch goal-swatch" aria-hidden="true"></i>Tujuan (G)</span><span><i class="swatch active-swatch" aria-hidden="true"></i>Aktif (★)</span><span><i class="swatch frontier-swatch" aria-hidden="true"></i>Kandidat</span><span><i class="swatch visited-swatch" aria-hidden="true"></i>Diperiksa</span><span><i class="swatch path-swatch" aria-hidden="true"></i>Jalur akhir</span>
+          </div>
+        </div>
+      </section>
+      <aside class="side" aria-label="Pengamatan algoritma">
+        <section class="box inspector" id="inspector" aria-labelledby="inspect-title" data-mode="bfs">
+          <header class="box-header"><h2 id="inspect-title">Inspektor live</h2><span class="chip" id="inspect-mode">QUEUE</span></header>
+          <div class="inspect-body" id="structures"></div>
+        </section>
+        <section class="box narration" aria-labelledby="narration-title">
+          <header class="box-header"><h2 id="narration-title">Narator langkah</h2><span class="chip" id="step-count">LANGKAH 0</span></header>
+          <div class="narration-body" id="narration" role="status"></div>
+        </section>
+        <section class="box metrics" aria-labelledby="metrics-title">
+          <header class="box-header"><h2 id="metrics-title">Perbandingan hasil</h2></header>
+          <div class="metrics-body" id="metrics"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <article class="box blueprint" id="blueprint" hidden>
+    <header class="box-header"><h2>Blueprint materi</h2><span class="chip">BFS &amp; DFS</span></header>
+    <div class="lesson-grid">
+      <section class="lesson"><h3>BFS · Antrean (FIFO)</h3><p>BFS mengambil petak dari FRONT dan memasukkan kandidat ke REAR. Karena gerakan antarpetak memiliki biaya yang sama, BFS menemukan jalur dengan jumlah langkah paling sedikit.</p></section>
+      <section class="lesson"><h3>DFS · Tumpukan (LIFO)</h3><p>DFS mengambil kandidat terakhir dari TOP dan mendalami satu cabang sebelum kembali ke kandidat lain. Jalur yang ditemukan pertama kali bisa lebih panjang.</p></section>
+    </div>
+    <section class="lesson-flow">
+      <h3>Panduan demo kelas</h3>
+      <ol>
+        <li>Muat <strong>Labirin contoh</strong> dan pilih <strong>DFS (Stack)</strong>.</li>
+        <li>Tekan <strong>Maju satu langkah</strong> beberapa kali. Perhatikan koordinat di TOP dan petak yang disorot.</li>
+        <li>Pilih <strong>Bandingkan keduanya</strong>, lalu tekan <strong>Langsung selesai</strong>. Bandingkan jumlah petak diperiksa dan panjang jalur.</li>
+      </ol>
+      <p>Urutan cek tetangga adalah atas, kanan, bawah, kiri. DFS memasukkan kandidat dengan urutan terbalik agar arah pertama berada di TOP.</p>
+      <p style="margin-top:14px"><a class="btn" href="#demo">Buka demo interaktif</a></p>
+    </section>
+  </article>
+</main>
+<footer><div class="wrap footer-inner"><strong>LABIRIN-KAMPUS</strong><span>Visualisasi BFS dan DFS</span></div></footer>
+<script>
+"use strict";
+
+const ROWS = 13;
+const COLS = 19;
+const SIZE = ROWS * COLS;
+const DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+const TYPES = ["bfs", "dfs"];
+const LABELS = {bfs: "BFS", dfs: "DFS"};
+const NAMES = {bfs: "Queue", dfs: "Stack"};
+const byId = (id) => document.getElementById(id);
+const idAt = (row, col) => row * COLS + col;
+const rowAt = (id) => Math.floor(id / COLS);
+const colAt = (id) => id % COLS;
+const coord = (id) => "(" + (rowAt(id) + 1) + "," + (colAt(id) + 1) + ")";
+const element = (tag, className, value) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+};
+
+let start;
+let goal;
+let walls;
+let states;
+let mode = "bfs";
+let brush = "wall";
+let speed = 360;
+let timer = null;
+let drag = null;
+let keyboardCell = 0;
+let results = {};
+const maps = {};
+
+function neighbors(id) {
+  return DIRECTIONS.map(([vertical, horizontal]) => [rowAt(id) + vertical, colAt(id) + horizontal])
+    .filter(([row, col]) => row >= 0 && row < ROWS && col >= 0 && col < COLS)
+    .map(([row, col]) => idAt(row, col));
+}
+
+function presetMap() {
+  start = idAt(8, 2);
+  goal = idAt(8, 16);
+  const open = new Set();
+  const corridor = (points) => {
+    let [row, col] = points[0];
+    open.add(idAt(row, col));
+    for (const [targetRow, targetCol] of points.slice(1)) {
+      while (row !== targetRow || col !== targetCol) {
+        row += Math.sign(targetRow - row);
+        col += Math.sign(targetCol - col);
+        open.add(idAt(row, col));
+      }
+    }
+  };
+  corridor([[8, 2], [2, 2], [2, 6], [5, 6], [5, 11], [2, 11], [2, 16], [8, 16]]);
+  corridor([[8, 2], [10, 2], [10, 16], [8, 16]]);
+  corridor([[10, 7], [8, 7], [8, 10]]);
+  corridor([[2, 4], [3, 4]]);
+  corridor([[2, 13], [3, 13]]);
+  walls = new Set();
+  for (const id of open) {
+    for (const next of neighbors(id)) {
+      if (!open.has(next)) walls.add(next);
+    }
+  }
+}
+
+function createState() {
+  return {
+    frontier: [start],
+    queued: new Set([start]),
+    visited: new Set(),
+    parent: new Map(),
+    current: null,
+    path: new Map(),
+    finished: false,
+    found: false,
+    message: "Start " + coord(start) + " siap diperiksa. Tekan Maju satu langkah untuk memulai."
+  };
+}
+
+function runStep(state, type) {
+  if (state.finished) return;
+  const bfs = type === "bfs";
+  const current = bfs ? state.frontier.shift() : state.frontier.pop();
+  state.queued.delete(current);
+  state.current = current;
+  state.visited.add(current);
+  const action = "Ambil " + coord(current) + " dari " + (bfs ? "FRONT Queue" : "TOP Stack") + ". ";
+  if (current === goal) {
+    const path = [current];
+    while (state.parent.has(path.at(-1))) path.push(state.parent.get(path.at(-1)));
+    state.path = new Map(path.reverse().map((id, index) => [id, index]));
+    state.finished = true;
+    state.found = true;
+    state.message = action + "Tujuan ditemukan dalam " + (path.length - 1) + " langkah.";
+    return;
+  }
+
+  const choices = neighbors(current).filter((id) => !walls.has(id) && !state.parent.has(id) && id !== start);
+  const insertion = bfs ? choices : [...choices].reverse();
+  for (const id of insertion) {
+    state.parent.set(id, current);
+    state.frontier.push(id);
+    state.queued.add(id);
+  }
+
+  if (!state.frontier.length) {
+    state.finished = true;
+    state.message = action + NAMES[type] + " kosong. Tujuan tidak dapat dijangkau.";
+    return;
+  }
+  state.message = action + (insertion.length
+    ? "Masukkan " + insertion.map(coord).join(", ") + (bfs ? " ke REAR." : " ke Stack, sesuai urutan push.")
+    : "Tidak ada kandidat baru. Lanjut ke " + coord(bfs ? state.frontier[0] : state.frontier.at(-1)) + ".");
+}
+
+function activeTypes() {
+  return mode === "compare" ? TYPES : [mode];
+}
+
+function stop() {
+  if (timer !== null) window.clearInterval(timer);
+  timer = null;
+}
+
+function resetRun() {
+  stop();
+  states = {bfs: createState(), dfs: createState()};
+  results = {};
+}
+
+function recordResult(type) {
+  const state = states[type];
+  if (state.finished) results[type] = {visited: state.visited.size, length: state.found ? state.path.size - 1 : null};
+}
+
+function tick() {
+  for (const type of activeTypes()) {
+    runStep(states[type], type);
+    recordResult(type);
+  }
+  if (activeTypes().every((type) => states[type].finished)) stop();
+  render();
+}
+
+function togglePlay() {
+  if (timer !== null) {
+    stop();
+    render();
+    return;
+  }
+  if (activeTypes().every((type) => states[type].finished)) return;
+  timer = window.setInterval(tick, speed);
+  tick();
+}
+
+function finish() {
+  stop();
+  for (const type of activeTypes()) {
+    const state = states[type];
+    while (!state.finished) runStep(state, type);
+    recordResult(type);
+  }
+  render();
+}
+
+function buildMaps() {
+  for (const type of TYPES) {
+    const frame = element("figure");
+    const caption = element("figcaption", "map-title", LABELS[type] + " · " + NAMES[type]);
+    const grid = element("div", "grid");
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", "Labirin " + LABELS[type] + ". Gunakan tombol panah untuk berpindah dan Enter untuk mengedit.");
+    const cells = Array.from({length: SIZE}, (_, id) => {
+      const cell = element("button", "cell");
+      cell.type = "button";
+      cell.dataset.id = id;
+      cell.tabIndex = id === 0 ? 0 : -1;
+      grid.append(cell);
+      return cell;
+    });
+    frame.append(caption, grid);
+    byId("maps").append(frame);
+    maps[type] = {frame, caption, grid, cells};
+  }
+}
+
+function drawMap(type) {
+  const {frame, caption, cells} = maps[type];
+  frame.hidden = !activeTypes().includes(type);
+  caption.hidden = mode !== "compare";
+  if (frame.hidden) return;
+  const state = states[type];
+  for (const [id, cell] of cells.entries()) {
+    const classes = ["cell"];
+    let label = "Kosong";
+    let mark = "";
+    if (walls.has(id)) {
+      classes.push("wall");
+      label = "Dinding";
+    } else if (state.path.has(id)) {
+      classes.push("path");
+      label = "Jalur akhir";
+      cell.style.setProperty("--delay", Math.min(state.path.get(id) * 24, 950) + "ms");
+    } else if (state.current === id && !state.finished) {
+      classes.push("current");
+      label = "Aktif";
+      mark = "★";
+    } else if (state.visited.has(id)) {
+      classes.push("visited");
+      label = "Diperiksa";
+    } else if (state.queued.has(id)) {
+      classes.push("frontier");
+      label = "Kandidat";
+    }
+    if (id === start || id === goal) {
+      const isStart = id === start;
+      classes.push(isStart ? "start" : "goal");
+      label = (isStart ? "Start" : "Tujuan") + (classes.includes("current") ? ", aktif" : "");
+      mark = isStart ? "S" : "G";
+    }
+    const className = classes.join(" ");
+    if (cell.className !== className) cell.className = className;
+    if (cell.textContent !== mark) cell.textContent = mark;
+    const aria = coord(id) + " " + label;
+    if (cell.getAttribute("aria-label") !== aria) cell.setAttribute("aria-label", aria);
+  }
+}
+
+function buildStructures() {
+  for (const type of TYPES) {
+    const root = element("section");
+    const meta = element("div", "structure-meta");
+    const title = element("h3", "", NAMES[type] + (type === "bfs" ? " · FIFO" : " · LIFO"));
+    const count = element("span");
+    const edges = element("div", "rail-edge");
+    const [left, right] = type === "bfs" ? ["FRONT", "REAR"] : ["BOTTOM", "TOP"];
+    edges.append(element("span", "", left), element("span", "", right));
+    const rail = element("div", "rail");
+    rail.tabIndex = 0;
+    rail.setAttribute("role", "group");
+    rail.setAttribute("aria-label", NAMES[type] + " dari " + left + " ke " + right);
+    meta.append(title, count);
+    root.append(meta, edges, rail);
+    byId("structures").append(root);
+    Object.assign(maps[type], {structure: root, count, rail});
+  }
+}
+
+function drawStructure(type) {
+  const {structure, count, rail} = maps[type];
+  structure.hidden = !activeTypes().includes(type);
+  if (structure.hidden) return;
+  const state = states[type];
+  count.textContent = state.frontier.length + " kandidat";
+  const signature = state.frontier.join(",");
+  if (rail.dataset.signature === signature) return;
+  rail.dataset.signature = signature;
+  const next = type === "bfs" ? state.frontier[0] : state.frontier.at(-1);
+  rail.replaceChildren(...(state.frontier.length
+    ? state.frontier.map((id) => element("span", "node" + (id === next ? " next" : ""), coord(id)))
+    : [element("span", "rail-empty", NAMES[type] + " kosong")]));
+  rail.scrollLeft = type === "bfs" ? 0 : rail.scrollWidth;
+}
+
+function drawNarration() {
+  const types = activeTypes();
+  byId("step-count").textContent = "LANGKAH " + Math.max(...types.map((type) => states[type].visited.size));
+  const text = types.map((type) => states[type].message).join("|");
+  const host = byId("narration");
+  if (host.dataset.signature === text) return;
+  host.dataset.signature = text;
+  host.replaceChildren(...types.map((type) => {
+    const paragraph = element("p");
+    if (mode === "compare") paragraph.append(element("strong", "", LABELS[type] + " · "));
+    paragraph.append(states[type].message);
+    return paragraph;
+  }));
+}
+
+function drawMetrics() {
+  const cards = TYPES.map((type) => {
+    const state = states[type];
+    const result = results[type];
+    const card = element("section", "metric " + type);
+    const list = element("dl");
+    const count = result?.visited ?? (activeTypes().includes(type) ? state.visited.size : "—");
+    const length = result ? (result.length ?? "Buntu") : "—";
+    for (const [label, value] of [["Petak diperiksa", count], ["Panjang jalur", length]]) {
+      const line = element("div");
+      line.append(element("dt", "", label), element("dd", "", value));
+      list.append(line);
+    }
+    card.append(element("h3", "", LABELS[type] + " · " + NAMES[type]), list);
+    return card;
+  });
+  const both = results.bfs && results.dfs;
+  let summary = "";
+  if (both && results.bfs.length === null) {
+    summary = "Tujuan tidak dapat dijangkau pada peta ini.";
+  } else if (both) {
+    const difference = results.dfs.length - results.bfs.length;
+    summary = difference === 0 ? "Kedua algoritma menemukan jalur dengan panjang yang sama."
+      : "Jalur BFS " + difference + " langkah lebih pendek.";
+  }
+  byId("metrics").replaceChildren(...cards, element("p", "metric-summary", summary));
+}
+
+function render() {
+  const types = activeTypes();
+  for (const button of document.querySelectorAll(".controls [data-mode]")) {
+    button.setAttribute("aria-pressed", button.dataset.mode === mode);
+  }
+  for (const button of document.querySelectorAll("[data-brush]")) {
+    button.setAttribute("aria-pressed", button.dataset.brush === brush);
+  }
+  for (const button of document.querySelectorAll("[data-speed]")) {
+    button.setAttribute("aria-pressed", Number(button.dataset.speed) === speed);
+  }
+  byId("maps").classList.toggle("compare-view", mode === "compare");
+  byId("inspector").dataset.mode = mode;
+  byId("inspect-mode").textContent = mode === "compare" ? "FIFO / LIFO" : NAMES[mode].toUpperCase();
+  const finished = types.every((type) => states[type].finished);
+  byId("step").disabled = finished;
+  byId("finish").disabled = finished;
+  byId("play").disabled = finished;
+  byId("play").textContent = timer === null ? "▶ Putar otomatis" : "Ⅱ Jeda";
+  for (const type of TYPES) {
+    drawMap(type);
+    drawStructure(type);
+  }
+  drawNarration();
+  drawMetrics();
+}
+
+function applyBrush(id) {
+  if (!Number.isInteger(id) || id < 0 || id >= SIZE) return false;
+  if (id === start || id === goal) return false;
+  if (brush === "wall") {
+    if (walls.has(id)) return false;
+    walls.add(id);
+  } else if (brush === "erase") {
+    if (!walls.delete(id)) return false;
+  } else {
+    walls.delete(id);
+    if (brush === "start") start = id;
+    else goal = id;
+  }
+  return true;
+}
+
+function drawStroke(from, to) {
+  let row = rowAt(from);
+  let col = colAt(from);
+  const targetRow = rowAt(to);
+  const targetCol = colAt(to);
+  const distanceCol = Math.abs(targetCol - col);
+  const distanceRow = -Math.abs(targetRow - row);
+  let error = distanceCol + distanceRow;
+  let changed = false;
+  while (true) {
+    changed = applyBrush(idAt(row, col)) || changed;
+    if (row === targetRow && col === targetCol) return changed;
+    const balance = 2 * error;
+    if (balance >= distanceRow) {
+      error += distanceRow;
+      col += Math.sign(targetCol - col);
+    }
+    if (balance <= distanceCol) {
+      error += distanceCol;
+      row += Math.sign(targetRow - row);
+    }
+  }
+}
+
+function editDone(changed) {
+  if (!changed) return;
+  resetRun();
+  render();
+}
+
+function bindMap(type) {
+  const {grid, cells} = maps[type];
+  const focusCell = (id) => {
+    for (const key of TYPES) {
+      maps[key].cells[keyboardCell].tabIndex = -1;
+      maps[key].cells[id].tabIndex = 0;
+    }
+    keyboardCell = id;
+  };
+  grid.addEventListener("focusin", (event) => {
+    const cell = event.target.closest(".cell");
+    if (cell) focusCell(Number(cell.dataset.id));
+  });
+  grid.addEventListener("pointerdown", (event) => {
+    const cell = event.target.closest(".cell");
+    if (!cell || !event.isPrimary || event.button !== 0) return;
+    const id = Number(cell.dataset.id);
+    focusCell(id);
+    if (brush === "wall" || brush === "erase") {
+      drag = {pointer: event.pointerId, grid, last: id};
+      grid.setPointerCapture(event.pointerId);
+    }
+    editDone(applyBrush(id));
+  });
+  grid.addEventListener("pointermove", (event) => {
+    if (drag?.pointer !== event.pointerId || drag.grid !== grid) return;
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
+    if (!cell || !grid.contains(cell)) return;
+    const id = Number(cell.dataset.id);
+    if (id === drag.last) return;
+    const changed = drawStroke(drag.last, id);
+    drag.last = id;
+    editDone(changed);
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    grid.addEventListener(name, (event) => {
+      if (drag?.pointer === event.pointerId) drag = null;
+    });
+  }
+  grid.addEventListener("click", (event) => {
+    const cell = event.target.closest(".cell");
+    if (cell && event.detail === 0) editDone(applyBrush(Number(cell.dataset.id)));
+  });
+  grid.addEventListener("keydown", (event) => {
+    const movement = {ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowDown: [1, 0], ArrowLeft: [0, -1]}[event.key];
+    const cell = event.target.closest(".cell");
+    if (!movement || !cell) return;
+    event.preventDefault();
+    const id = Number(cell.dataset.id);
+    const row = Math.max(0, Math.min(ROWS - 1, rowAt(id) + movement[0]));
+    const col = Math.max(0, Math.min(COLS - 1, colAt(id) + movement[1]));
+    const target = idAt(row, col);
+    focusCell(target);
+    cells[target].focus();
+  });
+}
+
+function showView() {
+  const blueprint = location.hash === "#blueprint";
+  byId("demo").hidden = blueprint;
+  byId("blueprint").hidden = !blueprint;
+  if (blueprint) stop();
+  for (const link of document.querySelectorAll("[data-view]")) {
+    if (link.dataset.view === (blueprint ? "blueprint" : "demo")) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  render();
+}
+
+const miniMaze = ["Spp#...", "##p#.#.", "..ppp#.", ".###p#.", "....ppG"];
+for (const character of miniMaze.join("")) {
+  const className = {S: "start", p: "route", "#": "wall", G: "goal"}[character];
+  byId("hero-art").append(element("span", className, character === "S" || character === "G" ? character : ""));
+}
+
+presetMap();
+resetRun();
+buildMaps();
+buildStructures();
+TYPES.forEach(bindMap);
+
+for (const button of document.querySelectorAll(".controls [data-mode]")) {
+  button.addEventListener("click", () => {
+    const selected = button.dataset.mode;
+    if (mode === selected) return;
+    stop();
+    mode = selected;
+    if (selected === "compare") resetRun();
+    render();
+  });
+}
+for (const button of document.querySelectorAll("[data-speed]")) {
+  button.addEventListener("click", () => {
+    speed = Number(button.dataset.speed);
+    if (timer !== null) {
+      stop();
+      timer = window.setInterval(tick, speed);
+    }
+    render();
+  });
+}
+for (const button of document.querySelectorAll("[data-brush]")) {
+  button.addEventListener("click", () => {
+    brush = button.dataset.brush;
+    render();
+  });
+}
+byId("step").addEventListener("click", () => { stop(); tick(); });
+byId("play").addEventListener("click", togglePlay);
+byId("finish").addEventListener("click", finish);
+byId("reset").addEventListener("click", () => { resetRun(); render(); });
+byId("preset").addEventListener("click", () => { presetMap(); resetRun(); render(); });
+window.addEventListener("hashchange", showView);
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey
+    || byId("demo").hidden || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key === " " && event.target.closest?.("button, a")) return;
+  if (event.key === " " || event.key === "ArrowRight") {
+    event.preventDefault();
+    byId("step").click();
+  }
+});
+showView();
+</script>
+</body>
+</html>
